@@ -1,41 +1,54 @@
 import Link from "next/link"
 import { Logo } from "./logo"
-import { categories } from "@/lib/products"
-import { site } from "@/lib/site"
+import { Ornament } from "./icons"
+import { categories, products } from "@/lib/products"
+import { site, waLink } from "@/lib/site"
 
 export function SiteFooter() {
   const a = site.address
   return (
-    <footer className="footer">
-      <div className="wrap footer-grid">
-        <div className="footer-brand">
-          <Logo tone="light" />
-          <p>Oils, flours, spices, Ayurvedic remedies and pooja essentials, packed at our mill in Sullia.</p>
+    <footer className="ftr">
+      <div className="wrap">
+        <div className="ftr-top">
+          <div className="ftr-brand">
+            <Logo tone="light" />
+            <p className="ftr-say">Faith in what tradition has always known. Fact in what goes into the pack.</p>
+            <Ornament className="ftr-orn" />
+          </div>
+          <div className="ftr-col">
+            <h2>Shelves</h2>
+            {categories.map((c) => (
+              <Link key={c.id} href={`/products?c=${c.id}`}>{c.name} <span>{products.filter((p) => p.category === c.id).length}</span></Link>
+            ))}
+          </div>
+          <div className="ftr-col">
+            <h2>Explore</h2>
+            <Link href="/">Home</Link>
+            <Link href="/products">All products</Link>
+            <Link href="/#about">About the mill</Link>
+            <Link href="/#order">How to order</Link>
+            <Link href="/#visit">Visit the shop</Link>
+          </div>
+          <div className="ftr-col">
+            <h2>Shop</h2>
+            <address>
+              {site.legalName}<br />
+              {a.street}, {a.town}<br />
+              {a.district}, {a.state} {a.pin}
+            </address>
+            {site.hours && <p>{site.hours}</p>}
+            {site.phones.map((p) => <a key={p.tel} href={`tel:${p.tel}`}>{p.display}</a>)}
+            <a href={waLink("Hello Devadatta, I have a question.")} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+            <a href={site.mapsLink} target="_blank" rel="noopener noreferrer">Get directions</a>
+          </div>
         </div>
-        <div className="footer-col">
-          <h4>Shop</h4>
-          {categories.map((c) => <Link key={c.id} href={`/products?c=${c.id}`}>{c.name}</Link>)}
+        <div className="ftr-base">
+          <p>
+            Benefits and uses on this site come from traditional practice and the product labels, and are shared for general information.
+            They are not medical advice. Please speak to your doctor before using any product to treat a condition.
+          </p>
+          <p>© {new Date().getFullYear()} {site.legalName} · {site.tagline}</p>
         </div>
-        <div className="footer-col">
-          <h4>Visit</h4>
-          <address>
-            {site.legalName}<br />
-            {a.street}, {a.town}<br />
-            {a.district}, {a.state} {a.pin}
-          </address>
-          <a href={site.mapsLink} target="_blank" rel="noreferrer">Get directions</a>
-        </div>
-        <div className="footer-col">
-          <h4>Call or WhatsApp</h4>
-          {site.phones.map((p) => <a key={p.tel} href={`tel:${p.tel}`}>{p.display}</a>)}
-        </div>
-      </div>
-      <div className="wrap footer-base">
-        <p>
-          Benefits and uses described on this site come from traditional practice and are shared for general information.
-          They are not medical advice — please consult your doctor before using any product to treat a condition.
-        </p>
-        <p className="footer-legal">© {new Date().getFullYear()} {site.legalName}. {site.tagline}.</p>
       </div>
     </footer>
   )

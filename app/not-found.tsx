@@ -1,12 +1,17 @@
 import Link from "next/link"
+import { Ornament } from "@/components/icons"
 
 export default function NotFound() {
   return (
-    <section className="page-head page-404">
-      <div className="wrap">
-        <h1>That page isn’t on our shelves.</h1>
-        <p>It may have moved. Everything we stock is listed on the products page.</p>
-        <Link href="/products" className="btn btn-ink">Browse products</Link>
+    <section className="nf">
+      <div className="wrap nf-in">
+        <Ornament className="nf-orn" />
+        <h1>This shelf is empty.</h1>
+        <p>The page you were looking for isn’t here. It may have moved, or the product may no longer be listed.</p>
+        <div className="nf-act">
+          <Link href="/products" className="btn btn-ink">Browse all products</Link>
+          <Link href="/" className="btn btn-line">Back to home</Link>
+        </div>
       </div>
     </section>
   )

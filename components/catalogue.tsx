@@ -1,71 +1,86 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useMemo, useRef, useState } from "react"
 import { Search, X } from "lucide-react"
 import { categories, products, type CategoryId } from "@/lib/products"
 import { ProductCard } from "./product-card"
+import { site, waLink } from "@/lib/site"
 
 type Filter = CategoryId | "all"
 
 export function Catalogue({ initial }: { initial: Filter }) {
   const [filter, setFilter] = useState<Filter>(initial)
   const [query, setQuery] = useState("")
+  const gridRef = useRef<HTMLDivElement>(null)
 
   const choose = (f: Filter) => {
     setFilter(f)
-    const url = f === "all" ? "/products" : `/products?c=${f}`
-    window.history.replaceState(null, "", url)
+    window.history.replaceState(null, "", f === "all" ? "/products" : `/products?c=${f}`)
   }
 
   const q = query.trim().toLowerCase()
   const list = useMemo(
-    () =>
-      products.filter((p) => {
-        if (filter !== "all" && p.category !== filter) return false
-        if (!q) return true
-        return [p.name, p.kannada, p.intro, ...(p.benefits ?? []), ...(p.uses ?? [])].join(" ").toLowerCase().includes(q)
-      }),
+    () => products.filter((p) => {
+      if (filter !== "all" && p.category !== filter) return false
+      if (!q) return true
+      return [p.name, p.kannada, p.intro, p.pack, ...(p.benefits ?? []), ...(p.uses ?? [])].join(" ").toLowerCase().includes(q)
+    }),
     [filter, q],
   )
   const active = categories.find((c) => c.id === filter)
+  const count = (id: Filter) => (id === "all" ? products.length : products.filter((p) => p.category === id).length)
 
   return (
     <>
-      <div className="cat-bar">
-        <div className="wrap cat-bar-inner">
-          <div className="chips" role="group" aria-label="Filter by shelf">
-            <button className={filter === "all" ? "chip on" : "chip"} onClick={() => choose("all")} aria-pressed={filter === "all"}>
-              Everything <span>{products.length}</span>
-            </button>
-            {categories.map((c) => (
-              <button key={c.id} className={filter === c.id ? "chip on" : "chip"} onClick={() => choose(c.id)} aria-pressed={filter === c.id}>
-                {c.name} <span>{products.filter((p) => p.category === c.id).length}</span>
+      <div className="cbar">
+        <div className="wrap cbar-in">
+          <div className="tabs" role="tablist" aria-label="Filter by shelf">
+            {(["all", ...categories.map((c) => c.id)] as Filter[]).map((id) => (
+              <button
+                key={id}
+                role="tab"
+                aria-selected={filter === id}
+                className={filter === id ? "tab is-on" : "tab"}
+                onClick={() => choose(id)}
+              >
+                {id === "all" ? "Everything" : categories.find((c) => c.id === id)!.name}
+                <sup>{count(id)}</sup>
               </button>
             ))}
           </div>
-          <label className="search">
+          <label className="srch">
             <Search size={18} aria-hidden="true" />
             <span className="sr-only">Search products</span>
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search, e.g. “hair”, “camphor”" />
-            {query && <button onClick={() => setQuery("")} aria-label="Clear search"><X size={16} /></button>}
+            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by name, use or Kannada" />
+            {query && <button type="button" onClick={() => setQuery("")} aria-label="Clear search"><X size={16} /></button>}
           </label>
         </div>
       </div>
 
-      <div className="wrap cat-body">
-        {active && !q && <p className="cat-blurb">{active.blurb}</p>}
-        <p className="cat-count" aria-live="polite">
-          {list.length} {list.length === 1 ? "product" : "products"}
-          {q && <> matching “{query.trim()}”</>}
-        </p>
+      <div className="wrap cat-main">
+        <div className="cat-meta">
+          <p className="cat-count" aria-live="polite">
+            <strong>{list.length}</strong> {list.length === 1 ? "product" : "products"}
+            {active ? <> on the {active.name} shelf</> : null}
+            {q && <> matching “{query.trim()}”</>}
+          </p>
+          {active && !q && <p className="cat-blurb">{active.blurb}</p>}
+        </div>
         {list.length > 0 ? (
-          <div className="grid-4">
-            {list.map((p) => <ProductCard key={p.slug} product={p} showCategory={filter === "all"} />)}
+          <div className="pgrid" ref={gridRef} key={`${filter}|${q}`}>
+            {list.map((p, i) => (
+              <ProductCard key={p.slug} product={p} showCategory={filter === "all"} style={{ ["--i" as string]: Math.min(i, 12) }} />
+            ))}
           </div>
         ) : (
           <div className="empty">
-            <p>Nothing on this shelf matches that. We may still have it — just ask us.</p>
-            <button className="btn btn-line" onClick={() => { setQuery(""); choose("all") }}>Show everything</button>
+            <p className="empty-h">Nothing on the shelf matches “{query.trim()}”.</p>
+            <p>We may still stock it. Ask us and we will tell you.</p>
+            <div className="empty-act">
+              <button className="btn btn-line" onClick={() => { setQuery(""); choose("all") }}>Show all products</button>
+              <a className="btn btn-wa" href={waLink(`Hello Devadatta, do you have ${query.trim()}?`)} target="_blank" rel="noopener noreferrer">Ask on WhatsApp</a>
+              <a className="btn btn-line" href={`tel:${site.phones[0].tel}`}>Call the shop</a>
+            </div>
           </div>
         )}
       </div>

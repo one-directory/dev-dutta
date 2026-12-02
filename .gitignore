@@ -27,3 +27,10 @@ yarn-error.log*
 next-env.d.ts
 # original source images & brochure (large, unused by the site; web copies live in /public/products)
 /public/dev-dutta image/
+
+# original shop photos (about 400 MB); the site uses the cutouts in /public/products
+/public/clear-images/
+
+# local reference photos and review screenshots (large)
+/reference/
+/screenshots/

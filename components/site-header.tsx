@@ -1,52 +1,102 @@
 "use client"
 
 import Link from "next/link"
-import { usePathname } from "next/navigation"
-import { useEffect, useState } from "react"
-import { Menu, X } from "lucide-react"
+import { usePathname, useSearchParams } from "next/navigation"
+import { Suspense, useEffect, useState } from "react"
+import { ChevronDown, Menu, X } from "lucide-react"
 import { Logo } from "./logo"
+import { WhatsAppIcon } from "./icons"
+import { categories } from "@/lib/products"
 import { site, waLink } from "@/lib/site"
 
-const nav = [
-  { href: "/products", label: "All products" },
-  { href: "/products?c=oils", label: "Oils" },
-  { href: "/products?c=pooja", label: "Pooja" },
-  { href: "/#about", label: "About the mill" },
-  { href: "/#visit", label: "Visit us" },
+const main = [
+  { href: "/", label: "Home" },
+  { href: "/products", label: "Products" },
+  { href: "/#about", label: "About" },
+  { href: "/#visit", label: "Contact" },
 ]
 
-export function SiteHeader() {
-  const [open, setOpen] = useState(false)
+function HeaderInner() {
   const pathname = usePathname()
-  useEffect(() => setOpen(false), [pathname])
+  const params = useSearchParams()
+  const [open, setOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  const overlay = pathname === "/"
+
+  useEffect(() => setOpen(false), [pathname, params])
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : ""
-    return () => { document.body.style.overflow = "" }
+    const on = () => setScrolled(window.scrollY > 24)
+    on()
+    window.addEventListener("scroll", on, { passive: true })
+    return () => window.removeEventListener("scroll", on)
+  }, [])
+  useEffect(() => {
+    document.documentElement.classList.toggle("menu-open", open)
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false)
+    window.addEventListener("keydown", esc)
+    return () => window.removeEventListener("keydown", esc)
   }, [open])
 
+  const active = (href: string) =>
+    href === "/" ? pathname === "/" : href === "/products" ? pathname.startsWith("/products") : false
+  const solid = !overlay || scrolled || open
+
   return (
-    <header className={`header ${open ? "is-open" : ""}`}>
-      <div className="header-inner">
-        <Logo />
-        <nav className="header-nav" aria-label="Main">
-          {nav.map((n) => (
-            <Link key={n.href} href={n.href} onClick={() => setOpen(false)}>{n.label}</Link>
+    <header className={`hdr ${solid ? "hdr-solid" : "hdr-over"} ${open ? "hdr-open" : ""}`}>
+      <div className="hdr-bar wrap">
+        <Logo tone={solid ? "dark" : "light"} />
+        <nav className="hdr-nav" aria-label="Main">
+          {main.map((n) => (
+            <Link key={n.href} href={n.href} className={active(n.href) ? "is-active" : ""} aria-current={active(n.href) ? "page" : undefined}>
+              {n.label}
+            </Link>
           ))}
-          <div className="nav-contact">
-            <a className="btn btn-ink" href={waLink("Hello Devadatta, I'd like to know more about your products.")} target="_blank" rel="noreferrer">WhatsApp us</a>
-            <a className="btn btn-line" href={`tel:${site.phones[0].tel}`}>Call {site.phones[0].display}</a>
+          <div className="hdr-cats">
+            <button type="button" className="hdr-cats-btn" aria-haspopup="true">Shop by shelf <ChevronDown size={14} aria-hidden="true" /></button>
+            <div className="hdr-cats-menu">
+              {categories.map((c) => (
+                <Link key={c.id} href={`/products?c=${c.id}`}>
+                  <span>{c.name}</span>
+                  <small>{c.short}</small>
+                </Link>
+              ))}
+            </div>
           </div>
         </nav>
-        <div className="header-actions">
-          <a className="header-phone" href={`tel:${site.phones[0].tel}`}>{site.phones[0].display}</a>
-          <a className="btn btn-ink btn-sm" href={waLink("Hello Devadatta, I'd like to know more about your products.")} target="_blank" rel="noreferrer">
-            WhatsApp us
+        <div className="hdr-act">
+          <a className="hdr-tel" href={`tel:${site.phones[0].tel}`}>{site.phones[0].display}</a>
+          <a className="btn btn-wa btn-sm" href={waLink("Hello Devadatta, I would like to know more about your products.")} target="_blank" rel="noopener noreferrer">
+            <WhatsAppIcon size={18} /> <span>Enquire</span>
           </a>
-          <button className="header-toggle" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(!open)}>
-            {open ? <X size={22} /> : <Menu size={22} />}
+          <button className="hdr-burger" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen(!open)}>
+            {open ? <X size={24} /> : <Menu size={24} />}
           </button>
         </div>
       </div>
+
+      <div id="mobile-menu" className="mnav" hidden={!open}>
+        <div className="wrap">
+          <nav aria-label="Mobile">
+            {main.map((n) => <Link key={n.href} href={n.href} onClick={() => setOpen(false)}>{n.label}</Link>)}
+          </nav>
+          <p className="mnav-label">Shop by shelf</p>
+          <div className="mnav-cats">
+            {categories.map((c) => <Link key={c.id} href={`/products?c=${c.id}`} onClick={() => setOpen(false)}>{c.name}</Link>)}
+          </div>
+          <div className="mnav-act">
+            <a className="btn btn-wa btn-lg" href={waLink("Hello Devadatta, I would like to know more about your products.")} target="_blank" rel="noopener noreferrer"><WhatsAppIcon /> WhatsApp us</a>
+            <a className="btn btn-line btn-lg" href={`tel:${site.phones[0].tel}`}>Call {site.phones[0].display}</a>
+          </div>
+        </div>
+      </div>
     </header>
+  )
+}
+
+export function SiteHeader() {
+  return (
+    <Suspense fallback={<header className="hdr hdr-solid"><div className="hdr-bar wrap"><Logo /></div></header>}>
+      <HeaderInner />
+    </Suspense>
   )
 }
