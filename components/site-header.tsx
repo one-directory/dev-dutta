@@ -7,13 +7,15 @@ import { ChevronDown, Menu, X } from "lucide-react"
 import { Logo } from "./logo"
 import { WhatsAppIcon } from "./icons"
 import { categories } from "@/lib/products"
+import { shelfHref } from "@/lib/shelves"
 import { site, waLink } from "@/lib/site"
 
 const main = [
   { href: "/", label: "Home" },
   { href: "/products", label: "Products" },
-  { href: "/#about", label: "About" },
-  { href: "/#visit", label: "Contact" },
+  { href: "/shelves", label: "Shelves" },
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
 ]
 
 function HeaderInner() {
@@ -21,7 +23,7 @@ function HeaderInner() {
   const params = useSearchParams()
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const overlay = pathname === "/"
+  const overlay = pathname === "/" || pathname === "/about"
 
   useEffect(() => setOpen(false), [pathname, params])
   useEffect(() => {
@@ -37,8 +39,7 @@ function HeaderInner() {
     return () => window.removeEventListener("keydown", esc)
   }, [open])
 
-  const active = (href: string) =>
-    href === "/" ? pathname === "/" : href === "/products" ? pathname.startsWith("/products") : false
+  const active = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`))
   const solid = !overlay || scrolled || open
 
   return (
@@ -46,22 +47,27 @@ function HeaderInner() {
       <div className="hdr-bar wrap">
         <Logo tone={solid ? "dark" : "light"} />
         <nav className="hdr-nav" aria-label="Main">
-          {main.map((n) => (
-            <Link key={n.href} href={n.href} className={active(n.href) ? "is-active" : ""} aria-current={active(n.href) ? "page" : undefined}>
-              {n.label}
-            </Link>
-          ))}
-          <div className="hdr-cats">
-            <button type="button" className="hdr-cats-btn" aria-haspopup="true">Shop by shelf <ChevronDown size={14} aria-hidden="true" /></button>
-            <div className="hdr-cats-menu">
-              {categories.map((c) => (
-                <Link key={c.id} href={`/products?c=${c.id}`}>
-                  <span>{c.name}</span>
-                  <small>{c.short}</small>
-                </Link>
-              ))}
-            </div>
-          </div>
+          {main.map((n) => {
+            const link = (
+              <Link key={n.href} href={n.href} className={active(n.href) ? "hdr-link is-active" : "hdr-link"} aria-current={pathname === n.href ? "page" : undefined}>
+                {n.label}{n.href === "/shelves" && <ChevronDown size={14} aria-hidden="true" />}
+              </Link>
+            )
+            if (n.href !== "/shelves") return link
+            return (
+              <div className="hdr-cats" key={n.href}>
+                {link}
+                <div className="hdr-cats-menu">
+                  {categories.map((c) => (
+                    <Link key={c.id} href={shelfHref(c.id)}>
+                      <span>{c.name}</span>
+                      <small>{c.short}</small>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )
+          })}
         </nav>
         <div className="hdr-act">
           <a className="hdr-tel" href={`tel:${site.phones[0].tel}`}>{site.phones[0].display}</a>
@@ -81,7 +87,7 @@ function HeaderInner() {
           </nav>
           <p className="mnav-label">Shop by shelf</p>
           <div className="mnav-cats">
-            {categories.map((c) => <Link key={c.id} href={`/products?c=${c.id}`} onClick={() => setOpen(false)}>{c.name}</Link>)}
+            {categories.map((c) => <Link key={c.id} href={shelfHref(c.id)} onClick={() => setOpen(false)}>{c.name}</Link>)}
           </div>
           <div className="mnav-act">
             <a className="btn btn-wa btn-lg" href={waLink("Hello Devadatta, I would like to know more about your products.")} target="_blank" rel="noopener noreferrer"><WhatsAppIcon /> WhatsApp us</a>

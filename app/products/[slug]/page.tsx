@@ -4,6 +4,7 @@ import { notFound } from "next/navigation"
 import { AlertCircle, ChevronRight, Phone } from "lucide-react"
 import { getCategory, getProduct, products, productsIn } from "@/lib/products"
 import { site, waLink } from "@/lib/site"
+import { shelfHref } from "@/lib/shelves"
 import { cutout, enquiryText, shareImage } from "@/lib/media"
 import { Cutout } from "@/components/cutout"
 import { ProductCard } from "@/components/product-card"
@@ -43,7 +44,7 @@ export default async function ProductPage({ params }: Props) {
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: `${site.url}/` },
-      { "@type": "ListItem", position: 2, name: cat.name, item: `${site.url}/products?c=${cat.id}` },
+      { "@type": "ListItem", position: 2, name: cat.name, item: `${site.url}${shelfHref(cat.id)}` },
       { "@type": "ListItem", position: 3, name: p.name, item: url },
     ],
   }
@@ -56,7 +57,7 @@ export default async function ProductPage({ params }: Props) {
           <nav className="crumbs" aria-label="Breadcrumb">
             <ol>
               <li><Link href="/">Home</Link><ChevronRight size={14} aria-hidden="true" /></li>
-              <li><Link href={`/products?c=${cat.id}`}>{cat.name}</Link><ChevronRight size={14} aria-hidden="true" /></li>
+              <li><Link href={shelfHref(cat.id)}>{cat.name}</Link><ChevronRight size={14} aria-hidden="true" /></li>
               <li aria-current="page">{p.name}</li>
             </ol>
           </nav>
@@ -72,7 +73,7 @@ export default async function ProductPage({ params }: Props) {
             </div>
 
             <div className="pd-info">
-              <Link href={`/products?c=${cat.id}`} className="pd-cat">{cat.name}</Link>
+              <Link href={shelfHref(cat.id)} className="pd-cat">{cat.name}</Link>
               <h1>{p.name}</h1>
               {p.kannada && <p className="pd-kn" lang="kn">{p.kannada}</p>}
               {p.pack && (
@@ -124,7 +125,7 @@ export default async function ProductPage({ params }: Props) {
           <div className="wrap">
             <div className="sec-head">
               <h2>More from <em>{cat.name}</em></h2>
-              <Link href={`/products?c=${cat.id}`} className="link">See the whole shelf</Link>
+              <Link href={shelfHref(cat.id)} className="link">See the whole shelf</Link>
             </div>
             <div className="pgrid pgrid-4">
               {related.map((r) => <ProductCard key={r.slug} product={r} showCategory={false} />)}

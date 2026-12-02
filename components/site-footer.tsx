@@ -2,6 +2,7 @@ import Link from "next/link"
 import { Logo } from "./logo"
 import { Ornament } from "./icons"
 import { categories, products } from "@/lib/products"
+import { shelfHref } from "@/lib/shelves"
 import { site, waLink } from "@/lib/site"
 
 export function SiteFooter() {
@@ -18,16 +19,17 @@ export function SiteFooter() {
           <div className="ftr-col">
             <h2>Shelves</h2>
             {categories.map((c) => (
-              <Link key={c.id} href={`/products?c=${c.id}`}>{c.name} <span>{products.filter((p) => p.category === c.id).length}</span></Link>
+              <Link key={c.id} href={shelfHref(c.id)}>{c.name} <span>{products.filter((p) => p.category === c.id).length}</span></Link>
             ))}
           </div>
           <div className="ftr-col">
             <h2>Explore</h2>
             <Link href="/">Home</Link>
             <Link href="/products">All products</Link>
-            <Link href="/#about">About the mill</Link>
-            <Link href="/#order">How to order</Link>
-            <Link href="/#visit">Visit the shop</Link>
+            <Link href="/shelves">Shop by shelf</Link>
+            <Link href="/about">About the mill</Link>
+            <Link href="/contact#order">How to order</Link>
+            <Link href="/contact">Contact</Link>
           </div>
           <div className="ftr-col">
             <h2>Shop</h2>

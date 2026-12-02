@@ -1,6 +1,6 @@
 import { Analytics } from "@vercel/analytics/next"
 import type { Metadata, Viewport } from "next"
-import { Newsreader, Hanken_Grotesk, Noto_Sans_Kannada } from "next/font/google"
+import { Anek_Kannada, Anek_Latin, Tiro_Kannada } from "next/font/google"
 import { SiteHeader } from "@/components/site-header"
 import { SiteFooter } from "@/components/site-footer"
 import { ActionBar } from "@/components/action-bar"
@@ -8,9 +8,10 @@ import { RevealRoot } from "@/components/reveal"
 import { site } from "@/lib/site"
 import "./globals.css"
 
-const display = Newsreader({ subsets: ["latin"], style: ["normal", "italic"], axes: ["opsz"], variable: "--font-display", display: "swap" })
-const body = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-body", display: "swap" })
-const kannada = Noto_Sans_Kannada({ subsets: ["kannada"], weight: ["400", "500", "600"], variable: "--font-kn", display: "swap" })
+/* Tiro (Tiro Typeworks) and Anek (Ek Type) are both drawn with Indian scripts in mind, so Latin and Kannada sit together. */
+const display = Tiro_Kannada({ subsets: ["latin", "kannada"], weight: "400", style: ["normal", "italic"], variable: "--font-display", display: "swap" })
+const body = Anek_Latin({ subsets: ["latin"], axes: ["wdth"], variable: "--font-body", display: "swap" })
+const kannada = Anek_Kannada({ subsets: ["kannada"], axes: ["wdth"], variable: "--font-kn", display: "swap" })
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
